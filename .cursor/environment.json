@@ -1,0 +1,12 @@
+{
+  "name": "tuckzed mods",
+  "user": "ubuntu",
+  "install": "python3 --version",
+  "terminals": [
+    {
+      "name": "dev-server",
+      "command": "python3 .cursor/dev-server.py 8000"
+    }
+  ],
+  "ports": [8000]
+}
