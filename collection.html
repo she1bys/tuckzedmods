@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="head.js?v=3"></script>
+  <script src="head.js?v=4"></script>
   <title>Collection — tuckzed mods</title>
   <meta name="description" content="Browse a curated collection of mods on tuckzed mods." />
   <meta name="theme-color" content="#000000" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -51,6 +51,7 @@
         <h1 class="section-title" id="collection-title">Collection</h1>
         <p class="section-sub" id="collection-desc"></p>
       </header>
+      <p class="section-sub" id="collection-count" aria-live="polite"></p>
       <div class="mod-grid" id="collection-grid" role="list"></div>
     </div>
   </div>
@@ -61,6 +62,7 @@
     <div class="footer__inner">
       <span class="footer__brand">tuckzed mods</span>
       <nav class="footer__links" aria-label="Footer navigation">
+        <a href="https://discord.gg/5nE69arMNP" target="_blank" rel="noopener noreferrer" class="footer__link footer__link--discord">Discord</a>
         <a href="./#mods" class="footer__link">Mods</a>
         <a href="feed.xml" class="footer__link">RSS</a>
         <a href="admin.html" class="footer__link" id="footer-admin">Admin</a>
@@ -70,13 +72,15 @@
   </div>
 </footer>
 
+<div class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="store.js?v=18"></script>
+<script src="store.js?v=20"></script>
 <script src="firebase-config.js?v=3"></script>
-<script src="auth-nav.js?v=16"></script>
-<script src="collection.js?v=16"></script>
+<script src="auth-nav.js?v=17"></script>
+<script src="collection.js?v=17"></script>
 </body>
 </html>

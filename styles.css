@@ -52,6 +52,9 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; font-size: 16px; }
+#main-content, #games, #mods, #collections, #alerts {
+  scroll-margin-top: 84px;
+}
 
 body {
   font-family: var(--font);
@@ -762,7 +765,8 @@ textarea.input {
   border: 0; background: none; padding: 8px 12px;
   font-family: var(--font); font-weight: 700; cursor: pointer;
 }
-.search-suggest__item:hover { background: var(--gray-100, #f3f3f3); }
+.search-suggest__item:hover,
+.search-suggest__item.is-active { background: var(--gray-100, #f3f3f3); }
 .search-suggest__item--tag { font-weight: 600; opacity: .85; }
 .results-bar {
   display: flex; align-items: center; justify-content: space-between;
@@ -1765,6 +1769,11 @@ textarea.modal__input { min-height: 90px; }
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .container { padding: 0 16px; }
+  .toolbar { align-items: stretch; }
+  .toolbar__search-wrap { min-width: 100%; }
+  .toolbar__end { margin-left: 0; width: 100%; }
+  .toolbar__sort { width: 100%; }
+  .filter-group { width: 100%; }
   .admin-layout { flex-direction: column; }
   .admin-sidebar {
     width: 100%; height: auto;
@@ -1809,6 +1818,8 @@ textarea.modal__input { min-height: 90px; }
 @media (max-width: 480px) {
   .toolbar { flex-direction: column; }
   .toolbar__search-wrap { width: 100%; }
+  .hero__actions { flex-direction: column; align-items: stretch; }
+  .hero__actions .btn { width: 100%; justify-content: center; }
   .mod-grid { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: 1fr; }
   .game-grid { grid-template-columns: 1fr; }

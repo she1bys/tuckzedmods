@@ -13,7 +13,10 @@ document.addEventListener('DOMContentLoaded', function () {
   /** Only allow same-site relative redirects (e.g. "mod.html?id=...") */
   function safeRedirectTarget() {
     if (!redirect || redirect === 'upload') return './';
-    if (/^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(redirect)) return redirect;
+    if (redirect === './' || redirect.startsWith('./?') || redirect.startsWith('./#')) return redirect;
+    if (/^[a-z0-9_-]+(\.html)?(\?[^#]*)?(#.*)?$/i.test(redirect)) {
+      return /\.html([?#]|$)/i.test(redirect) ? redirect : redirect.replace(/^([a-z0-9_-]+)/i, '$1.html');
+    }
     return './';
   }
 

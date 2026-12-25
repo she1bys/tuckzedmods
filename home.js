@@ -22,6 +22,7 @@ let observer = null;
 // ── Init ───────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   const { Store } = window.TZ;
+  const initialHash = window.location.hash || '';
 
   applyFiltersFromUrl();
   applySavedView();
@@ -53,8 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (window.location.hash === '#mods') {
-    document.getElementById('mods').scrollIntoView({ behavior: 'smooth' });
+  if (initialHash === '#mods' || initialHash === '#games') {
+    const target = document.getElementById(initialHash.slice(1));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
   }
 });
 
@@ -102,7 +104,7 @@ function syncUrl() {
   if (state.sort !== 'newest') params.set('sort', state.sort);
   if (state.view === 'list') params.set('view', 'list');
   const qs = params.toString();
-  const url = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '#mods');
+  const url = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
   try { window.history.replaceState(null, '', url); } catch (_) {}
   try { sessionStorage.setItem('tz_browse', url.startsWith('/') ? url : './' + url.replace(/^\.\//, '')); } catch (_) {}
   updateDocumentTitle();
@@ -230,11 +232,60 @@ function initSearch() {
   });
   input.addEventListener('search', apply);
   input.addEventListener('focus', renderSearchSuggest);
+  input.addEventListener('keydown', onSearchKeydown);
   document.addEventListener('click', e => {
     if (!box) return;
     if (e.target === input || box.contains(e.target)) return;
-    box.hidden = true;
+    hideSearchSuggest();
   });
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+}
+
+function hideSearchSuggest() {
+  const input = document.getElementById('search-input');
+  const box = document.getElementById('search-suggest');
+  if (box) { box.hidden = true; }
+  if (input) input.setAttribute('aria-expanded', 'false');
+}
+
+function onSearchKeydown(e) {
+  const box = document.getElementById('search-suggest');
+  if (!box) return;
+  const items = [...box.querySelectorAll('.search-suggest__item')];
+  const open = !box.hidden && items.length;
+  if (e.key === 'Escape') {
+    hideSearchSuggest();
+    return;
+  }
+  if (!open) return;
+  const current = items.findIndex(el => el.classList.contains('is-active'));
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    const next = items[(current + 1) % items.length];
+    setActiveSuggest(items, next);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = items[(current <= 0 ? items.length : current) - 1];
+    setActiveSuggest(items, next);
+  } else if (e.key === 'Enter' && current >= 0) {
+    e.preventDefault();
+    items[current].click();
+  }
+}
+
+function setActiveSuggest(items, active) {
+  items.forEach(el => el.classList.toggle('is-active', el === active));
+  const input = document.getElementById('search-input');
+  if (input && active) input.setAttribute('aria-activedescendant', active.id);
+  if (active && typeof active.scrollIntoView === 'function') active.scrollIntoView({ block: 'nearest' });
 }
 
 function renderSearchSuggest() {
@@ -243,7 +294,7 @@ function renderSearchSuggest() {
   const box = document.getElementById('search-suggest');
   if (!input || !box) return;
   const q = input.value.trim();
-  if (q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+  if (q.length < 2) { hideSearchSuggest(); box.innerHTML = ''; return; }
   const mods = Store.getAll();
   const titles = mods.filter(m => fuzzyMatch(m.title, q)).slice(0, 5);
   const seen = new Set();
@@ -256,17 +307,17 @@ function renderSearchSuggest() {
     }
   }));
   const tagHits = tags.slice(0, 5);
-  if (!titles.length && !tagHits.length) { box.hidden = true; box.innerHTML = ''; return; }
+  if (!titles.length && !tagHits.length) { hideSearchSuggest(); box.innerHTML = ''; return; }
   box.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
   box.innerHTML = [
-    ...titles.map(m => `<button type="button" class="search-suggest__item" role="option" onclick="pickSearchTitle('${escapeHtml(m.id)}')">${escapeHtml(m.title)}</button>`),
-    ...tagHits.map(t => `<button type="button" class="search-suggest__item search-suggest__item--tag" role="option" onclick="searchTag('${escapeHtml(t).replace(/'/g, "\\'")}')">#${escapeHtml(t)}</button>`)
+    ...titles.map((m, i) => `<button type="button" class="search-suggest__item" id="search-opt-${i}" role="option" onclick="pickSearchTitle('${escapeHtml(m.id)}')">${escapeHtml(m.title)}</button>`),
+    ...tagHits.map((t, i) => `<button type="button" class="search-suggest__item search-suggest__item--tag" id="search-opt-tag-${i}" role="option" onclick="searchTag('${escapeHtml(t).replace(/'/g, "\\'")}')">#${escapeHtml(t)}</button>`)
   ].join('');
 }
 
 window.pickSearchTitle = function (id) {
-  const box = document.getElementById('search-suggest');
-  if (box) { box.hidden = true; box.innerHTML = ''; }
+  hideSearchSuggest();
   window.location.href = `mod.html?id=${encodeURIComponent(id)}`;
 };
 
@@ -308,6 +359,7 @@ function searchTag(tag) {
   updateTagChip();
   renderMods();
   renderPopularTags();
+  hideSearchSuggest();
   document.getElementById('mods').scrollIntoView({ behavior: 'smooth' });
 }
 window.searchTag = searchTag;
@@ -639,7 +691,12 @@ function retryFetch() {
   renderMods();
   Store.fetchFromRemote().then(() => {
     renderGameCards();
+    renderHeroStats();
+    renderContinueBrowse();
+    renderDiscoveryRails();
     renderMods();
+    renderPopularTags();
+    renderCollections();
   });
 }
 window.retryFetch = retryFetch;
@@ -724,7 +781,16 @@ function renderEmptySuggestions() {
 }
 
 function applySavedView() {
-  // Only honor an explicit ?view= list; default to grid so cards stay intact
+  const params = new URLSearchParams(window.location.search);
+  const urlView = params.get('view');
+  if (urlView === 'list' || urlView === 'grid') {
+    state.view = urlView;
+  } else {
+    try {
+      const saved = localStorage.getItem('tz_view');
+      if (saved === 'list' || saved === 'grid') state.view = saved;
+    } catch (_) {}
+  }
   applyViewClass();
 }
 

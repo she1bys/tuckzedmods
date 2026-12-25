@@ -1090,7 +1090,7 @@ window.cloneMod = function (id) {
 };
 
 window.downloadSitemap = function () {
-  const xml = Store.buildSitemapXml('https://tuckzed.com');
+  const xml = Store.buildSitemapXml(window.TZ && window.TZ.siteBase ? window.TZ.siteBase() : undefined);
   const blob = new Blob([xml], { type: 'application/xml' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1104,7 +1104,7 @@ window.downloadSitemap = function () {
 };
 
 window.downloadRss = function () {
-  const xml = Store.buildRssXml('https://tuckzed.com');
+  const xml = Store.buildRssXml(window.TZ && window.TZ.siteBase ? window.TZ.siteBase() : undefined);
   const blob = new Blob([xml], { type: 'application/rss+xml' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

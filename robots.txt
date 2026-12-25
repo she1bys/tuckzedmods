@@ -9,5 +9,5 @@ Disallow: /login.html
 Disallow: /profile
 Disallow: /profile.html
 
-Sitemap: https://tuckzed.com/sitemap.xml
-# RSS: https://tuckzed.com/feed.xml
+Sitemap: https://she1bys.github.io/tuckzedmods/sitemap.xml
+# RSS: https://she1bys.github.io/tuckzedmods/feed.xml

@@ -27,13 +27,31 @@
 
   document.documentElement.classList.add('js');
 
+  function syncCanonical() {
+    try {
+      var origin = window.location.origin;
+      if (!origin || origin === 'null') return;
+      var path = window.location.pathname.replace(/\.html$/, '');
+      if (path.endsWith('/index')) path = path.slice(0, -5) || '/';
+      var href = origin + path + window.location.search;
+      var canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.setAttribute('href', href);
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute('content', href);
+    } catch (_) {}
+  }
+
   // Failsafe so the page never stays blank if a later script fails to boot
   function readyFailsafe() {
     if (document.body) document.body.classList.add('is-ready');
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(readyFailsafe, 2500); });
-  } else {
+  function onReady() {
+    syncCanonical();
     setTimeout(readyFailsafe, 2500);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
   }
 })();

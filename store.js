@@ -230,15 +230,20 @@ const Store = {
       const allRows = [];
       let from = 0;
       let schemaSupportsDeleted = true;
+      const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 8000;
+      const withTimeout = (promise) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase request timed out')), timeoutMs))
+      ]);
       for (;;) {
         let query = sb.from('mods').select('*').order('created_at', { ascending: false }).range(from, from + pageSize - 1);
         if (!includeDeleted && schemaSupportsDeleted) {
           query = query.is('deleted_at', null);
         }
-        let { data, error } = await query;
+        let { data, error } = await withTimeout(query);
         if (error && schemaSupportsDeleted && (error.code === '42703' || error.code === 'PGRST204' || /deleted_at/i.test(error.message || ''))) {
           schemaSupportsDeleted = false;
-          ({ data, error } = await sb.from('mods').select('*').order('created_at', { ascending: false }).range(from, from + pageSize - 1));
+          ({ data, error } = await withTimeout(sb.from('mods').select('*').order('created_at', { ascending: false }).range(from, from + pageSize - 1)));
         }
         if (error) throw error;
         const batch = data || [];
@@ -915,8 +920,8 @@ const Store = {
   },
 
   /** Build a sitemap.xml string for all known mods */
-  buildSitemapXml(origin = 'https://tuckzed.com') {
-    const base = String(origin || 'https://tuckzed.com').replace(/\/$/, '');
+  buildSitemapXml(origin) {
+    const base = String(origin || siteBase() || '').replace(/\/$/, '');
     const urls = [`${base}/`].concat(
       this.getAll().map(m => `${base}/mod?id=${encodeURIComponent(m.id)}`)
     );
@@ -925,11 +930,11 @@ const Store = {
   },
 
   /** Build an RSS 2.0 feed for newest mods */
-  buildRssXml(origin = 'https://tuckzed.com') {
-    const base = String(origin || 'https://tuckzed.com').replace(/\/$/, '');
+  buildRssXml(origin) {
+    const base = String(origin || siteBase() || '').replace(/\/$/, '');
     const mods = this.sortNewest(this.getAll()).slice(0, 40);
     const items = mods.map(m => {
-      const link = `${base}/mod.html?id=${encodeURIComponent(m.id)}`;
+      const link = `${base}/mod?id=${encodeURIComponent(m.id)}`;
       const desc = escapeXml(stripMarkdown(m.description || '').slice(0, 280));
       const title = escapeXml(m.title || 'Untitled');
       const pub = new Date(m.createdAtIso || m.createdAt || Date.now()).toUTCString();
@@ -1557,14 +1562,43 @@ function levenshtein(a, b) {
   return row[b.length];
 }
 
+const KNOWN_PAGES = {
+  index: 1, mod: 1, admin: 1, auth: 1, login: 1, profile: 1, submit: 1, collection: 1, '404': 1
+};
+
+/** Public site root, including a GitHub Pages project subpath when present. */
+function siteBase() {
+  try {
+    const { origin, pathname } = window.location;
+    if (!origin || origin === 'null') return '';
+    const parts = pathname.split('/').filter(Boolean);
+    const last = parts.length ? parts[parts.length - 1] : '';
+    const stem = last.replace(/\.html$/, '');
+    if (last && (last.includes('.') || KNOWN_PAGES[stem])) parts.pop();
+    return origin + (parts.length ? '/' + parts.join('/') : '');
+  } catch (_) {
+    return '';
+  }
+}
+
+function currentPageFile() {
+  const raw = ((window.location.pathname.split('/').pop() || '')).replace(/\/$/, '');
+  const stem = raw.replace(/\.html$/, '');
+  if (!raw || KNOWN_PAGES[stem] && stem === 'index') return 'index.html';
+  if (KNOWN_PAGES[stem]) return stem + '.html';
+  return 'index.html';
+}
+
 // ── Auth redirect helper ─────────────────────────────────────
 /** Build auth.html?redirect=… pointing back to the current (or given) page. */
 function authRedirectUrl(returnTo) {
   let target = returnTo;
   if (!target) {
-    const file = (window.location.pathname.split('/').pop() || 'index.html').replace(/\/$/, '');
-    const page = (!file || file === 'index') ? './' : (file.endsWith('.html') ? file : file + '.html');
-    target = page === './' ? './' : page + (window.location.search || '') + (window.location.hash || '');
+    const page = currentPageFile();
+    target = page === 'index.html'
+      ? './' + (window.location.search || '') + (window.location.hash || '')
+      : page + (window.location.search || '') + (window.location.hash || '');
+    if (target === './') target = './';
   }
   if (target === './' || target === '/' || target === 'index.html') return 'auth.html';
   return 'auth.html?redirect=' + encodeURIComponent(target);
@@ -1744,5 +1778,5 @@ window.TZ = {
   Store, GAMES, CATEGORIES, CATEGORY_ICONS,
   generateId, today, escapeHtml, escapeXml, showToast, normalizeTags, parseTags,
   formatDate, timeAgo, formatCount, stripMarkdown, confirmDialog, promptDialog,
-  authRedirectUrl, fuzzyMatch, parseYoutubeId, parseMirrors
+  authRedirectUrl, fuzzyMatch, parseYoutubeId, parseMirrors, siteBase, currentPageFile
 };

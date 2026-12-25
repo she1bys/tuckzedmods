@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="head.js?v=3"></script>
+  <script src="head.js?v=4"></script>
   <title>Submit a Mod — tuckzed mods</title>
   <meta name="description" content="Suggest a mod for tuckzed mods. Submissions are reviewed by the team before publishing." />
   <meta name="theme-color" content="#000000" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -45,6 +45,7 @@
         <div class="form-field" id="field-title">
           <label class="form-label" for="s-title">Title</label>
           <input type="text" class="input" id="s-title" maxlength="120" required placeholder="Mod name" />
+          <span class="form-error" role="alert">Please enter a mod title.</span>
         </div>
         <div class="form-field">
           <label class="form-label" for="s-game">Game</label>
@@ -74,9 +75,10 @@
           <label class="form-label" for="s-tags">Tags</label>
           <input type="text" class="input" id="s-tags" maxlength="200" placeholder="drift, ferrari, night" />
         </div>
-        <div class="form-field">
+        <div class="form-field" id="field-url">
           <label class="form-label" for="s-url">Download URL</label>
           <input type="url" class="input" id="s-url" maxlength="500" placeholder="https://…" required />
+          <span class="form-error" role="alert">Please enter a valid download URL starting with http:// or https://.</span>
         </div>
         <div class="form-field">
           <label class="form-label" for="s-desc">Description</label>
@@ -116,9 +118,9 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="store.js?v=18"></script>
+<script src="store.js?v=20"></script>
 <script src="firebase-config.js?v=3"></script>
-<script src="auth-nav.js?v=16"></script>
-<script src="submit.js?v=16"></script>
+<script src="auth-nav.js?v=17"></script>
+<script src="submit.js?v=17"></script>
 </body>
 </html>

@@ -59,7 +59,14 @@
           heroUpload.removeAttribute('rel');
         }
       } else {
-        if (uploadLi) uploadLi.style.display = 'none';
+        // Signed-in community members can still submit mods for review
+        if (uploadLi) uploadLi.style.display = '';
+        if (uploadLink) {
+          uploadLink.href = 'submit.html';
+          uploadLink.removeAttribute('target');
+          uploadLink.removeAttribute('rel');
+          uploadLink.textContent = 'Submit a Mod';
+        }
         if (heroUpload) {
           heroUpload.href = 'submit.html';
           heroUpload.removeAttribute('target');
@@ -161,9 +168,11 @@
           signinLink.href = window.TZ.authRedirectUrl();
         } else if (!isAuth) {
           const file = (path.split('/').pop() || '') || 'index';
-          if (file && file !== 'index') {
-            const page = file.endsWith('.html') ? file : file + '.html';
-            signinLink.href = 'auth.html?redirect=' + encodeURIComponent(page + (window.location.search || ''));
+          const stem = file.replace(/\.html$/, '');
+          const known = { index: 1, mod: 1, admin: 1, auth: 1, login: 1, profile: 1, submit: 1, collection: 1 };
+          if (stem && stem !== 'index' && known[stem]) {
+            const page = stem + '.html';
+            signinLink.href = 'auth.html?redirect=' + encodeURIComponent(page + (window.location.search || '') + (window.location.hash || ''));
           }
         }
       }
@@ -288,6 +297,12 @@
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && nav.classList.contains('nav--open')) setOpen(false);
+    });
+
+    document.addEventListener('click', e => {
+      if (!nav.classList.contains('nav--open')) return;
+      if (e.target.closest('.nav')) return;
+      setOpen(false);
     });
 
     window.addEventListener('resize', () => {

@@ -10,6 +10,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('submit-form');
   if (!form) return;
 
+  const nameInput = document.getElementById('s-name');
+  if (window.TZ_AUTH && window.TZ_AUTH.onChange) {
+    window.TZ_AUTH.onChange(user => {
+      if (!nameInput || nameInput.value.trim()) return;
+      if (user && (user.displayName || user.email)) {
+        nameInput.value = user.displayName || user.email.split('@')[0];
+      }
+    });
+  }
+
+  function setFieldError(id, on) {
+    const field = document.getElementById(id);
+    if (field) field.classList.toggle('error', !!on);
+  }
+
+  function isHttpUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch (_) {
+      return false;
+    }
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const { Store, showToast } = window.TZ;
@@ -17,10 +41,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = document.getElementById('s-status');
     const title = (document.getElementById('s-title').value || '').trim();
     const downloadUrl = (document.getElementById('s-url').value || '').trim();
-    if (!title || !downloadUrl) {
-      showToast('Title and download URL are required.');
+
+    const titleOk = title.length >= 2;
+    const urlOk = isHttpUrl(downloadUrl);
+    setFieldError('field-title', !titleOk);
+    setFieldError('field-url', !urlOk);
+    if (!titleOk || !urlOk) {
+      showToast(!titleOk ? 'Please enter a mod title.' : 'Download URL must start with http:// or https://.');
       return;
     }
+
     btn.disabled = true;
     if (status) status.textContent = 'Sending…';
     const result = await Store.submitModProposal({
